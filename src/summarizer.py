@@ -1,16 +1,9 @@
-from fastapi import FastAPI, HTTPException
-from pydantic import BaseModel
-from src.summarizer import TextSummarizer
+from transformers import pipeline
 
-app = FastAPI()
-summarizer = TextSummarizer()
+class TextSummarizer:
+    def __init__(self):
+        self.summarizer = pipeline("summarization", model="facebook/bart-large-cnn")
 
-class TextIn(BaseModel):
-    text: str
-
-@app.post("/summarize")
-def summarize_text(payload: TextIn):
-    if not payload.text.strip():
-        raise HTTPException(status_code=400, detail="Input text is empty")
-    summary = summarizer.summarize(payload.text)
-    return {"summary": summary}
+    def summarize(self, text: str, max_length=130, min_length=30, do_sample=False) -> str:
+        summary = self.summarizer(text, max_length=max_length, min_length=min_length, do_sample=do_sample)
+        return summary[0]['summary_text']
